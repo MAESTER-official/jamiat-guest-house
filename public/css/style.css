@@ -42,3 +42,6 @@ th{ background:#f1f5f9; color:#0f172a; } tbody tr:nth-child(even){ background:#f
 .toggle-content {
   margin-top: 8px;
 }
+.toggle-contents {
+  margin-top: 8px;
+}
