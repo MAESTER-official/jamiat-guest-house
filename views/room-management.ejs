@@ -1,0 +1,82 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rooms — Jamiat Guest House</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<% const active = 'rooms'; %><%- include('partials/header', { active }) %>
+<div class="container">
+  <div class="grid">
+
+    <!-- Add / Edit Room -->
+    <div class="col-6">
+      <div class="card">
+        <h3 style="margin-top:0;">Add / Edit Room</h3>
+        <form id="room-form" onsubmit="addRoom(event)">
+          <div class="row">
+            <div>
+              <label class="label">Room Number</label>
+              <input class="input" name="number" required />
+            </div>
+            <div>
+              <label class="label">Type</label>
+              <select class="input" name="type">
+                <option>Single</option>
+                <option>Double</option>
+                <option>Suite</option>
+                <option>Dormitory</option>
+              </select>
+            </div>
+          </div>
+          <label class="label" style="margin-top:10px;">Rate / Night (₹)</label>
+          <input class="input" type="number" name="rate" required min="0" step="0.01" />
+
+          <label class="label" style="margin-top:10px;">Status</label>
+          <select class="input" name="status">
+            <option value="available">Available</option>
+            <option value="under_maintenance">Under Maintenance</option>
+          </select>
+
+          <div style="margin-top:12px;">
+            <button class="btn" type="submit">Save Room</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- All Rooms -->
+    <div class="col-6">
+      <div class="card">
+
+        <!-- Filter bar -->
+        <div class="card" style="margin-bottom:12px;">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <div style="font-weight:600;">Filter by Status:</div>
+            <button class="chip active" data-status-filter="all" onclick="setRoomFilter('all')">All</button>
+            <button class="chip" data-status-filter="available" onclick="setRoomFilter('available')">Available</button>
+            <button class="chip" data-status-filter="occupied" onclick="setRoomFilter('occupied')">Occupied</button>
+            <button class="chip" data-status-filter="under_maintenance" onclick="setRoomFilter('under_maintenance')">Under Maintenance</button>
+          </div>
+        </div>
+
+        <!-- Summary -->
+        <div id="room-summary" style="margin-bottom:10px;font-weight:600;"></div>
+
+        <h3 style="margin-top:0;">All Rooms</h3>
+        <table>
+          <thead>
+            <tr><th>Number</th><th>Type</th><th>Rate</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody id="rooms-tbody"><tr><td colspan="5">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+<%- include('partials/footer') %>
+</body>
+</html>

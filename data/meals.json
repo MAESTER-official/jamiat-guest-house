@@ -1,0 +1,56 @@
+[
+  {
+    "id": "m1",
+    "name": "Poha",
+    "category": "Breakfast",
+    "price": 80,
+    "available": true,
+    "createdAt": "2025-08-01T10:00:00.000Z",
+    "stock": 0
+  },
+  {
+    "id": "m2",
+    "name": "Masala Dosa",
+    "category": "Breakfast",
+    "price": 120,
+    "available": true,
+    "createdAt": "2025-08-01T10:00:00.000Z",
+    "stock": 1
+  },
+  {
+    "id": "m3",
+    "name": "Veg Thali",
+    "category": "Lunch",
+    "price": 180,
+    "available": true,
+    "createdAt": "2025-08-01T10:00:00.000Z",
+    "stock": "80"
+  },
+  {
+    "id": "m5",
+    "name": "Samosa",
+    "category": "Snacks",
+    "price": 25,
+    "available": true,
+    "createdAt": "2025-08-01T10:00:00.000Z",
+    "stock": "90"
+  },
+  {
+    "id": "m6",
+    "name": "Paneer Butter Masala",
+    "category": "Dinner",
+    "price": 220,
+    "available": true,
+    "createdAt": "2025-08-01T10:00:00.000Z",
+    "stock": "95"
+  },
+  {
+    "id": "m7",
+    "name": "Tea",
+    "category": "Beverages",
+    "price": 20,
+    "available": true,
+    "createdAt": "2025-08-01T10:00:00.000Z",
+    "stock": "100"
+  }
+]

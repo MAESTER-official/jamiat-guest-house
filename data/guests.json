@@ -1,0 +1,38 @@
+[
+  {
+    "id": "g1abc",
+    "name": "Ahmed Khan",
+    "phone": "9876543210",
+    "idType": "Aadhaar",
+    "idNumber": "1234-5678-9012",
+    "isPresent": false,
+    "createdAt": "2025-08-01T10:00:00.000Z"
+  },
+  {
+    "id": "g2xyz",
+    "name": "Fatima Ali",
+    "phone": "9000011111",
+    "idType": "PAN",
+    "idNumber": "ABCDE1234F",
+    "isPresent": false,
+    "createdAt": "2025-08-02T11:00:00.000Z"
+  },
+  {
+    "id": "g3uvw",
+    "name": "Imran Shaikh",
+    "phone": "9898989898",
+    "idType": "Aadhaar",
+    "idNumber": "1111-2222-3333",
+    "isPresent": false,
+    "createdAt": "2025-08-10T11:00:00.000Z"
+  },
+  {
+    "id": "lhjp2jakym2l",
+    "name": "mubashir",
+    "phone": "9868926562",
+    "idType": "Aadhaar",
+    "idNumber": "asdfasdfasd",
+    "isPresent": true,
+    "createdAt": "2025-09-08T03:46:54.141Z"
+  }
+]

@@ -1,0 +1,13 @@
+<div class="header">
+  <div class="brand">🏨 Jamiat Guest House</div>
+  <nav class="nav">
+    <a href="/dashboard" class="<%= (active === 'dashboard') ? 'active' : '' %>">Dashboard</a>
+    <a href="/guest-management" class="<%= (active === 'guests') ? 'active' : '' %>">Guests</a>
+    <a href="/room-management" class="<%= (active === 'rooms') ? 'active' : '' %>">Rooms</a>
+    <a href="/room-booking" class="<%= (active === 'booking') ? 'active' : '' %>">Room Booking</a>
+    <a href="/meals-management" class="<%= (active === 'meals') ? 'active' : '' %>">Meals</a>
+    <a href="/meals-booking" class="<%= (active === 'meal-booking') ? 'active' : '' %>">Meals Booking</a>
+    <a href="/inventory" class="<%= (active === 'inventory') ? 'active' : '' %>">Kitchen Inventory</a> <!-- ✅ New -->
+    <a href="/reports" class="<%= (active === 'reports') ? 'active' : '' %>">Reports</a>
+  </nav>
+</div>

@@ -1,0 +1,23 @@
+
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guests — Jamiat Guest House</title><link rel="stylesheet" href="/css/style.css"></head><body>
+<% const active = 'guests'; %><%- include('partials/header', { active }) %>
+<div class="container"><div class="grid">
+  <div class="col-6"><div class="card"><h3 style="margin-top:0;">Add / Edit Guest</h3>
+    <form id="guest-form" onsubmit="addGuest(event)">
+      <label class="label">Full name</label><input class="input" name="name" required />
+      <div class="row" style="margin-top:10px;"><div>
+        <label class="label">Phone</label><input class="input" name="phone" required /></div><div>
+        <label class="label">ID type</label><select class="input" name="idType">
+          <option value="Aadhaar">Aadhaar</option><option value="PAN">PAN</option><option value="Passport">Passport</option><option value="Driving License">Driving License</option></select></div></div>
+      <label class="label" style="margin-top:10px;">ID number</label><input class="input" name="idNumber" required />
+      <label class="label" style="margin-top:10px;"><input type="checkbox" name="isPresent" /> Mark Present</label>
+      <div style="margin-top:12px;"><button class="btn" type="submit">Save Guest</button></div>
+    </form></div></div>
+  <div class="col-6"><div class="card"><h3 style="margin-top:0;">All Guests</h3>
+    <input id="guest-search" class="input" placeholder="Search by name or phone…" style="margin-bottom:10px;" />
+    <table><thead><tr><th>Name</th><th>Phone</th><th>ID Type</th><th>ID Number</th><th>Present</th><th></th></tr></thead>
+      <tbody id="guests-tbody"><tr><td colspan="6">Loading…</td></tr></tbody></table>
+    <p class="note" style="margin-top:8px;">Uncheck “Present” when the guest leaves. Old guests remain searchable.</p>
+  </div></div>
+</div></div><%- include('partials/footer') %></body></html>

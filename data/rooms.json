@@ -1,0 +1,25 @@
+[
+  {
+    "id": "r101",
+    "number": "101",
+    "type": "Single",
+    "rate": 1200,
+    "createdAt": "2025-08-01T10:00:00.000Z",
+    "status": "under_maintenance"
+  },
+  {
+    "id": "r102",
+    "number": "102",
+    "type": "Double",
+    "rate": 1800,
+    "createdAt": "2025-08-01T10:00:00.000Z",
+    "status": "under_maintenance"
+  },
+  {
+    "id": "r201",
+    "number": "201",
+    "type": "Suite",
+    "rate": 2500,
+    "createdAt": "2025-08-01T10:00:00.000Z"
+  }
+]

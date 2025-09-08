@@ -1,0 +1,70 @@
+
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meals Booking — Jamiat Guest House</title><link rel="stylesheet" href="/css/style.css"></head><body>
+<% const active = 'meal-booking'; %><%- include('partials/header', { active }) %>
+<div class="container"><div class="grid">
+  <div class="col-6"><div class="card"><h3 style="margin-top:0;">Create / Edit Meal Order</h3>
+    <form onsubmit="submitMealOrder(event)">
+      <div class="row">
+        <div>
+          <label class="label">Room Number (occupied)</label>
+          <select id="room-number-select" class="input" required>
+            <option value="">-- Select Room --</option>
+          </select>
+        </div>
+        <div>
+          <label class="label">Custom Order No. (optional)</label>
+          <input id="order-tag" class="input" placeholder="e.g., KOT-123" />
+        </div>
+      </div>
+      <div class="hr"></div>
+      <div class="stat"><div class="lbl">Showing menu for</div><div id="meal-category-label" class="badge gray">-</div></div>
+      <div id="meals-list" style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px;"></div>
+      <div class="hr"></div><div id="order-wrap"></div>
+      <div style="margin-top:12px;"><button id="place-order-btn" class="btn" type="submit">Place Order</button></div>
+    </form></div></div>
+
+ <div class="col-6">
+  <!-- Always visible -->
+  <div class="card">
+    <h3 style="margin-top:0;">Pending Orders (current rooms)</h3>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Date</th><th>Room / Guests</th><th>Items</th><th>Amount</th><th>Delivered</th><th></th></tr>
+      </thead>
+      <tbody id="pending-orders-tbody"><tr><td colspan="7">Loading…</td></tr></tbody>
+    </table>
+  </div>
+
+  <!-- ✅ Collapsible Delivered -->
+  <div class="card" style="margin-top:16px;">
+    <h3 class="toggle-header" onclick="toggleSection('delivered-orders-section', this)">
+      Delivered Orders (current rooms) ▼
+    </h3>
+    <div id="delivered-orders-section" class="toggle-content" style="display:none;">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Date</th><th>Room / Guests</th><th>Items</th><th>Amount</th><th></th></tr>
+        </thead>
+        <tbody id="delivered-orders-tbody"><tr><td colspan="6">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ✅ Collapsible History -->
+  <div class="card" style="margin-top:16px;">
+    <h3 class="toggle-header" onclick="toggleSection('history-orders-section', this)">
+      History (checked out) ▼
+    </h3>
+    <div id="history-orders-section" class="toggle-content" style="display:none;">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Date</th><th>Room / Guests</th><th>Items</th><th>Amount</th></tr>
+        </thead>
+        <tbody id="history-orders-tbody"><tr><td colspan="5">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
+<%- include('partials/footer') %></body></html>

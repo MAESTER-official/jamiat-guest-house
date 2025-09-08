@@ -1,0 +1,20 @@
+[
+  {
+    "id": "r287xwak5fvm",
+    "name": "asdfasdfasd",
+    "category": "Vegetables",
+    "quantity": 35,
+    "unit": "kg",
+    "available": true,
+    "createdAt": "2025-09-08T03:24:13.090Z"
+  },
+  {
+    "id": "m4kqrlakxwu4",
+    "name": "salt",
+    "category": "Spices",
+    "quantity": 25,
+    "unit": "kg",
+    "available": false,
+    "createdAt": "2025-09-08T03:46:21.436Z"
+  }
+]

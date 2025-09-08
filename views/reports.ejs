@@ -1,0 +1,456 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reports — Jamiat Guest House</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background:#f6f8fa; }
+    .filter-bar, .export-bar { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+    .filter-bar input[type="date"] { padding:4px; border:1px solid #ddd; border-radius:4px; }
+    .export-bar .btn { background:#007bff; color:white; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; }
+    .export-bar .btn.warn { background:#ff4d4d; color:white; }
+    .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); }
+    .card { background:#fff; padding:15px; border-radius:12px; box-shadow:0 2px 6px rgba(0,0,0,0.08); }
+    .card.clickable { cursor:pointer; transition:0.2s; }
+    .card.clickable:hover { transform:translateY(-2px); box-shadow:0 4px 10px rgba(0,0,0,0.12); }
+    .card-icon { font-size:28px; margin-right:10px; color:#007bff; }
+    .card-content { display:flex; align-items:center; justify-content:space-between; }
+    .card h3 { margin:0; font-size:22px; }
+    .card p { margin:0; font-size:14px; color:#666; }
+    .expand-row { background:#fafafa; padding:10px; margin-top:6px; border-left:3px solid #007bff; border-radius:6px; font-size:14px; }
+    .hidden { display:none; }
+    .ledger-table { width:100%; border-collapse:collapse; margin-top:10px; }
+    .ledger-table th, .ledger-table td { padding:10px; border-bottom:1px solid #eee; font-size:14px; text-align:left; }
+    .ledger-table tr:hover { background:#f9f9f9; }
+    .ledger-table td.clickable { cursor:pointer; color:#007bff; text-decoration:underline; }
+    .ledger-table thead input { width:90%; padding:4px; font-size:12px; border:1px solid #ddd; border-radius:4px; }
+    .chart-card { height:350px; display:flex; align-items:center; justify-content:center; }
+  </style>
+</head>
+<body>
+<% const active = 'reports'; %><%- include('partials/header', { active }) %>
+
+<div class="container" id="reports-page">
+
+  <!-- Date Filter -->
+  <div class="filter-bar">
+    <button onclick="loadReports('today')">Today</button>
+    <button onclick="loadReports('week')">This Week</button>
+    <button onclick="loadReports('month')">This Month</button>
+    <button onclick="loadReports('year')">This Year</button>
+    <button onclick="loadReports('lastyear')">Last Year</button>
+    <button onclick="loadReports('all')">Till Now</button>
+    <label>From: <input type="date" id="from-date"></label>
+    <label>To: <input type="date" id="to-date"></label>
+    <button onclick="applyDateFilter()">Apply</button>
+  </div>
+
+  <!-- Export Bar -->
+  <div class="export-bar">
+    <button class="btn" onclick="exportReportsPDF()">📄 PDF</button>
+    <button class="btn" onclick="exportReportsPDFStructured()">📊 Structured</button>
+    <button class="btn" onclick="exportReportsCSV()">📝 CSV</button>
+    <button class="btn" onclick="exportReportsExcel()">📊 Excel</button>
+    <button class="btn" onclick="exportChartsPNG()">🖼️ Charts PNG</button>
+    <button class="btn" onclick="exportChartsPDF()">📄 Charts PDF</button>
+    <button class="btn" onclick="printReports()">🖨️ Print</button>
+    <button class="btn warn" onclick="collapseAll()">⏹ Collapse All</button>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="grid" id="reports-summary"></div>
+
+  <!-- Charts -->
+  <div class="grid" style="margin-top:20px; grid-template-columns:repeat(auto-fit,minmax(350px,1fr));">
+    <div class="card chart-card"><canvas id="revenueTrendChart"></canvas></div>
+    <div class="card chart-card"><canvas id="revenueSplitChart"></canvas></div>
+    <div class="card chart-card"><canvas id="mealsCategoryChart"></canvas></div>
+    <div class="card chart-card"><canvas id="mealsOptInChart"></canvas></div>
+  </div>
+
+  <!-- Ledger Table -->
+  <div class="card" style="margin-top:20px;">
+    <h3 style="margin-bottom:10px;">Booking Ledger</h3>
+    <!-- Global Search -->
+    <div style="margin:10px 0;">
+      <input id="ledger-search" type="text" placeholder="🔍 Search entire table..." 
+             onkeyup="globalSearch(this.value)" 
+             style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px;">
+    </div>
+    <label>Show 
+      <select id="rows-per-page" onchange="renderLedger()">
+        <option>10</option><option>25</option><option>50</option><option>100</option>
+      </select> rows
+    </label>
+    <div style="overflow-x:auto;">
+      <table class="ledger-table" id="ledger-table">
+        <thead>
+          <tr>
+            <th onclick="sortTable(0)">Room ⬍<br><input type="text" onkeyup="filterTable(0,this.value)" placeholder="Filter Room"></th>
+            <th onclick="sortTable(1)">Guest ⬍<br><input type="text" onkeyup="filterTable(1,this.value)" placeholder="Filter Guest"></th>
+<th onclick="sortTable(2)">Check-in ⬍<br>
+  <input type="date" id="filter-date-checkin" onchange="filterByCheckIn()">
+</th>
+<th onclick="sortTable(3)">Check-out ⬍<br>
+  <input type="date" id="filter-date-checkout" onchange="filterByCheckOut()">
+</th>
+
+            <th onclick="sortTable(3)">Orders ⬍<br><input type="text" onkeyup="filterTable(3,this.value)" placeholder="Filter Orders"></th>
+            <th onclick="sortTable(4)">Total ⬍<br><input type="text" onkeyup="filterTable(4,this.value)" placeholder="Filter Amount"></th>
+            <th onclick="sortTable(5)">Invoice ⬍<br>  <input type="text" onkeyup="filterTable(5,this.value)" placeholder="Filter Invoice"></th>
+          </tr>
+        </thead>
+        <tbody id="ledger-tbody"><tr><td colspan="6">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<%- include('partials/footer') %>
+<script>
+let charts = {};
+let lastReportData = null;
+
+function getPrimaryGuestName(guestId) {
+  if (!lastReportData || !lastReportData.full.guests) return guestId;
+  const g = lastReportData.full.guests.find(x => x.id == guestId);
+  return g ? g.name : 'Unknown Guest';
+}
+
+function applyDateFilter(){
+  const from=document.getElementById('from-date').value;
+  const to=document.getElementById('to-date').value;
+  let url=`/api/reports?range=custom`;
+  if(from) url+=`&from=${from}`;
+  if(to) url+=`&to=${to}`;
+  loadReports(null,url);
+}
+function filterByDateRange(){
+  const fromVal = document.getElementById("filter-date-from").value;
+  const toVal = document.getElementById("filter-date-to").value;
+  const fromDate = fromVal ? new Date(fromVal) : null;
+  const toDate = toVal ? new Date(toVal) : null;
+
+  const rows = document.querySelectorAll("#ledger-tbody tr");
+  rows.forEach(r=>{
+    if(r.id==="ledger-total-row" || r.classList.contains("expand-row")) return;
+
+    const cells = r.querySelectorAll("td");
+    if(cells.length >= 3){
+      const dateText = cells[2].innerText; // "YYYY-MM-DD → YYYY-MM-DD"
+      const parts = dateText.split("→").map(s=>s.trim());
+      const checkIn = new Date(parts[0]);
+      const checkOut = new Date(parts[1]);
+
+      let visible = true;
+      if(fromDate && checkIn < fromDate) visible = false; // enforce min Check-in
+      if(toDate && checkOut > toDate) visible = false;    // enforce max Check-out
+
+      r.style.display = visible ? "" : "none";
+    }
+  });
+
+  updateLedgerTotals(); // ✅ keep totals in sync
+}
+
+
+async function loadReports(range='week', customUrl=null) {
+  const res = await fetch(customUrl || `/api/reports?range=${range}`);
+  const data = await res.json();
+  lastReportData = data;
+
+  // Summary cards
+  const summaryEl=document.getElementById('reports-summary');
+  summaryEl.innerHTML=`
+    <div class="card"><div class="card-content"><span class="card-icon">📦</span><div><h3>${data.counts.bookings}</h3><p>Bookings</p></div></div></div>
+    <div class="card"><div class="card-content"><span class="card-icon">🍽️</span><div><h3>${data.counts.orders}</h3><p>Orders</p></div></div></div>
+    <div class="card"><div class="card-content"><span class="card-icon">🧾</span><div><h3>${data.counts.invoices}</h3><p>Invoices</p></div></div></div>
+    <div class="card"><div class="card-content"><span class="card-icon">🛏️</span><div><h3>${data.counts.nights}</h3><p>Nights</p></div></div></div>
+    <div class="card"><div class="card-content"><span class="card-icon">✅</span><div><h3>${data.counts.deliveredOrders}</h3><p>Delivered Meals</p></div></div></div>
+    <div class="card"><div class="card-content"><span class="card-icon">🏨</span><div><h3>₹${data.revenue.roomTotal}</h3><p>Room Revenue</p></div></div></div>
+    <div class="card"><div class="card-content"><span class="card-icon">🍲</span><div><h3>₹${data.revenue.mealsTotal}</h3><p>Meals Revenue</p></div></div></div>
+    <div class="card"><div class="card-content"><span class="card-icon">💰</span><div><h3>₹${data.revenue.grandTotal}</h3><p>Total Revenue</p></div></div></div>
+  `;
+
+  // Charts
+  renderChart('revenueTrendChart','line',{labels:data.full.bookings.map(b=>b.checkIn),datasets:[{label:'Room Revenue',data:data.full.invoices.map(i=>i.roomTotal),borderColor:'#007bff',fill:false}]});
+  renderChart('revenueSplitChart','pie',{labels:['Room','Meals'],datasets:[{data:[data.revenue.roomTotal,data.revenue.mealsTotal],backgroundColor:['#007bff','#28a745']}]});
+
+// Meals Chart
+const mealMap = {};
+const mealsMap = {};
+(data.full.meals||[]).forEach(m=> mealsMap[String(m.id).trim()] = m.name);
+
+(data.full.orders || []).forEach(o=>{
+  (o.items || []).forEach(i=>{
+    const name = mealsMap[String(i.mealId).trim()] || i.mealId;
+    mealMap[name] = (mealMap[name] || 0) + Number(i.qty);
+  });
+});
+
+
+
+renderChart('mealsCategoryChart','bar',{
+  labels:Object.keys(mealMap),
+  datasets:[{label:'Meals Ordered', data:Object.values(mealMap), backgroundColor:'#ffc107'}]
+});
+
+
+
+
+  renderChart('mealsOptInChart','doughnut',{labels:['Opted In','Opted Out'],datasets:[{data:[data.full.bookings.filter(b=>b.mealsOptIn).length,data.full.bookings.filter(b=>!b.mealsOptIn).length],backgroundColor:['#17a2b8','#dc3545']}]});
+
+  renderLedger();
+}
+
+function formatDate(d){
+  if(!d) return "";
+  const date=new Date(d);
+  const day=("0"+date.getDate()).slice(-2);
+  const month=("0"+(date.getMonth()+1)).slice(-2);
+  const year=date.getFullYear();
+  return `${day}-${month}-${year}`;
+}
+
+function renderLedger(){
+  const tbody=document.getElementById('ledger-tbody');
+  tbody.innerHTML='';
+  const rowsPerPage=parseInt(document.getElementById('rows-per-page').value)||10;
+
+  const currentRows = lastReportData.full.bookings.slice(0,rowsPerPage);
+
+  currentRows.forEach(b=>{
+    const inv=lastReportData.full.invoices.find(i=>i.bookingId===b.id);
+    const orderCount=lastReportData.full.orders.filter(o=>o.bookingId===b.id).length;
+
+    const g=lastReportData.full.guests.find(x=>x.id===b.guestId);
+    const r=lastReportData.full.rooms.find(x=>x.id===b.roomId);
+    const guestLabel=g? `${g.name} (${g.phone||''})` : 'Unknown Guest';
+    const roomLabel=r? `#${r.number} — ${r.type}` : b.roomId;
+
+    tbody.innerHTML+=`
+      <tr>
+        <td>${roomLabel}</td>
+        <td class="clickable" onclick="toggleOccupants('${b.id}')">${guestLabel}</td>
+        <td>${formatDate(b.checkIn)}</td>
+        <td>${formatDate(b.checkOut)}</td>
+        <td class="clickable" onclick="toggleMeals('${b.id}')">${orderCount}</td>
+        <td class="clickable" onclick="toggleAmount('${b.id}')">₹${inv?inv.grandTotal:0}</td>
+        <td>${inv?'<a href="/invoice/'+inv.id+'" target="_blank">View #'+inv.id+'</a>':'—'}</td>
+      </tr>
+      <tr id="occ-${b.id}" class="expand-row hidden"><td colspan="7"></td></tr>
+      <tr id="meals-${b.id}" class="expand-row hidden"><td colspan="7"></td></tr>
+      <tr id="amount-${b.id}" class="expand-row hidden"><td colspan="7"></td></tr>
+    `;
+  });
+
+  // ✅ Totals row (7 columns)
+  tbody.innerHTML += `
+    <tr id="ledger-total-row" style="font-weight:bold; background:#f1f1f1;">
+      <td>TOTAL</td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td>0</td>
+      <td>₹0</td>
+      <td></td>
+    </tr>`;
+
+  updateLedgerTotals();
+}
+
+
+function updateLedgerTotals(){
+  const rows = document.querySelectorAll("#ledger-tbody tr");
+  let totalOrders = 0, totalAmount = 0;
+
+  rows.forEach(r=>{
+    if(r.id==="ledger-total-row" || r.style.display==="none") return;
+    const cells = r.querySelectorAll("td");
+    if(cells.length === 7 && !r.classList.contains("expand-row")){ 
+      const orders = parseInt(cells[4].innerText) || 0; // Orders col
+      const amount = parseInt(cells[5].innerText.replace(/[^\d]/g,"")) || 0; // Total col
+      totalOrders += orders;
+      totalAmount += amount;
+    }
+  });
+
+  const totalRow = document.getElementById("ledger-total-row");
+  if(totalRow){
+    const cells = totalRow.querySelectorAll("td");
+    cells[0].innerText = "TOTAL";       // Room col
+    cells[1].innerText = "";            // Guest col
+    cells[2].innerText = "";            // Check-in col
+    cells[3].innerText = "";            // Check-out col
+    cells[4].innerText = totalOrders;   // Orders total
+    cells[5].innerText = "₹"+totalAmount; // Amount total
+    cells[6].innerText = "";            // Invoice col
+  }
+}
+
+
+function filterByCheckIn(){
+  const fromVal=document.getElementById("filter-date-checkin").value;
+  const filterDate=fromVal?new Date(fromVal):null;
+
+  const rows=document.querySelectorAll("#ledger-tbody tr");
+  rows.forEach(r=>{
+    if(r.id==="ledger-total-row" || r.classList.contains("expand-row")) return;
+    const cells=r.querySelectorAll("td");
+    if(cells.length>=7){
+      const checkInText=cells[2].innerText; // dd-mm-yyyy
+      const parts=checkInText.split("-");
+      const checkIn=new Date(parts[2],parts[1]-1,parts[0]);
+
+      let visible=true;
+      if(filterDate){
+        visible = (checkIn.toDateString() === filterDate.toDateString());
+      }
+      r.style.display=visible?"":"none";
+    }
+  });
+  updateLedgerTotals();
+}
+
+function filterByCheckOut(){
+  const toVal=document.getElementById("filter-date-checkout").value;
+  const filterDate=toVal?new Date(toVal):null;
+
+  const rows=document.querySelectorAll("#ledger-tbody tr");
+  rows.forEach(r=>{
+    if(r.id==="ledger-total-row" || r.classList.contains("expand-row")) return;
+    const cells=r.querySelectorAll("td");
+    if(cells.length>=7){
+      const checkOutText=cells[3].innerText; // dd-mm-yyyy
+      const parts=checkOutText.split("-");
+      const checkOut=new Date(parts[2],parts[1]-1,parts[0]);
+
+      let visible=true;
+      if(filterDate){
+        visible = (checkOut.toDateString() === filterDate.toDateString());
+      }
+      r.style.display=visible?"":"none";
+    }
+  });
+  updateLedgerTotals();
+}
+
+
+// Chart renderer
+function renderChart(id,type,data){if(charts[id])charts[id].destroy();charts[id]=new Chart(document.getElementById(id),{type,data,options:{responsive:true,maintainAspectRatio:false}});}
+
+// Expanders
+function toggleOccupants(id){
+  const row=document.getElementById(`occ-${id}`);
+  const b=lastReportData.full.bookings.find(x=>x.id===id);
+  const guests=lastReportData.full.guests;
+  let occList=[];
+  const pg=guests.find(g=>g.id==b.guestId);
+  if(pg) occList.push(`👤 <b>Primary:</b> ${pg.name} (${pg.phone||''})`);
+  if(b.occupants&&b.occupants.length){
+    occList.push('<b>Other Occupants:</b>');
+    b.occupants.forEach(o=>{
+      const g=guests.find(x=>x.id==o.guestId||x.id==o);
+      if(g) occList.push(`- ${g.name} (${g.phone||''})`);
+    });
+  }
+  row.querySelector('td').innerHTML=occList.length?occList.join('<br>'):'No occupant details';
+  row.classList.toggle('hidden');
+}
+
+function toggleMeals(id){
+  const row=document.getElementById(`meals-${id}`);
+  const orders=lastReportData.full.orders.filter(o=>o.bookingId===id);
+  const mealsMap={};
+  (lastReportData.full.meals||[]).forEach(m=> mealsMap[String(m.id).trim()] = m.name);
+
+  row.querySelector('td').innerHTML=orders.length
+    ? '<ul>'+orders.map(o=>{
+        const items=o.items.map(i=>{
+          const mealName = mealsMap[String(i.mealId).trim()] || i.mealId;
+          return `${i.qty} × ${mealName}`;
+        }).join(', ');
+        return `<li>${o.date}: ${items}</li>`;
+      }).join('')+'</ul>'
+    : 'No meals ordered';
+
+  row.classList.toggle('hidden');
+}
+
+
+
+function toggleAmount(id){
+  const row=document.getElementById(`amount-${id}`);
+  const inv=lastReportData.full.invoices.find(i=>i.bookingId===id);
+  row.querySelector('td').innerHTML=inv?`<ul><li>🏨 Room: ₹${inv.roomTotal}</li><li>🍽 Meals: ₹${inv.mealsTotal}</li><li><b>Total: ₹${inv.grandTotal}</b></li></ul>`:'No invoice available';
+  row.classList.toggle('hidden');
+}
+
+// Collapse All
+function collapseAll(){document.querySelectorAll('.expand-row').forEach(el=>el.classList.add('hidden'));}
+
+// Table Filters
+function filterTable(colIndex,query){
+  query=query.toLowerCase();
+  const rows=document.querySelectorAll("#ledger-tbody tr");
+  rows.forEach(r=>{
+    if(r.querySelectorAll("td").length && r.id!=="ledger-total-row"){
+      const cell=r.querySelectorAll("td")[colIndex];
+      if(cell&&cell.innerText.toLowerCase().includes(query)){
+        r.style.display="";
+      }else{
+        r.style.display="none";
+      }
+    }
+  });
+  updateLedgerTotals(); // ✅ recalc after filter
+}
+function globalSearch(query){
+  query=query.toLowerCase();
+  const rows=document.querySelectorAll("#ledger-tbody tr");
+  rows.forEach(r=>{
+    if(r.querySelectorAll("td").length && r.id!=="ledger-total-row"){
+      const text=r.innerText.toLowerCase();
+      r.style.display=text.includes(query)?"":"none";
+    }
+  });
+  updateLedgerTotals(); // ✅ recalc after search
+}
+// Sorting
+function sortTable(col){
+  const tbody=document.getElementById('ledger-tbody');
+  let rows=[...tbody.querySelectorAll("tr")]
+    .filter(r=>r.querySelectorAll("td").length && !r.classList.contains("expand-row") && r.id!=="ledger-total-row");
+
+  let asc=tbody.getAttribute("data-sort-col")==col && tbody.getAttribute("data-sort-dir")=="asc" ? false : true;
+
+  rows.sort((a,b)=>{
+    let va=a.cells[col].innerText.trim(), vb=b.cells[col].innerText.trim();
+    return asc
+      ? va.localeCompare(vb,undefined,{numeric:true})
+      : vb.localeCompare(va,undefined,{numeric:true});
+  });
+
+  tbody.setAttribute("data-sort-col",col);
+  tbody.setAttribute("data-sort-dir",asc?"asc":"desc");
+
+  // Clear everything except totals row
+  const totalRow=document.getElementById("ledger-total-row");
+  tbody.innerHTML="";
+  rows.forEach(r=>tbody.appendChild(r));
+  if(totalRow) tbody.appendChild(totalRow);
+
+  updateLedgerTotals(); // ✅ recalc after sort
+}
+function resetReportFilters(){ loadReports('week'); }
+loadReports('week');
+</script>
+</body>
+</html>

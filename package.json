@@ -1,0 +1,29 @@
+{
+  "name": "jamiat-guest-house",
+  "version": "1.6.0",
+  "description": "Guest house app with dashboard, grouped booking tables, meals categories, reports, invoice PDF",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "build:exe": "pkg ."
+  },
+  "dependencies": {
+    "dayjs": "^1.11.13",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2"
+  },
+  "bin": "app.js",
+  "pkg": {
+    "assets": [
+      "views/**/*",
+      "public/**/*"
+    ],
+    "targets": [
+      "node18-win-x64"
+    ],
+    "outputPath": "dist"
+  },
+  "devDependencies": {
+    "pkg": "^5.8.1"
+  }
+}

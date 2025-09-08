@@ -1,0 +1,108 @@
+[
+  {
+    "id": "g8vzahz5b46b",
+    "createdAt": "2025-08-31T03:43:15.683Z",
+    "bookingId": "b1",
+    "nights": 2,
+    "roomRate": 1200,
+    "roomTotal": 2400,
+    "mealsTotal": 200,
+    "grandTotal": 2600,
+    "items": [
+      {
+        "name": "Poha",
+        "qty": 1,
+        "price": 80,
+        "line": 80
+      },
+      {
+        "name": "Masala Dosa",
+        "qty": 1,
+        "price": 120,
+        "line": 120
+      }
+    ]
+  },
+  {
+    "id": "u1eyj9ze4pdc",
+    "createdAt": "2025-08-31T07:50:13.104Z",
+    "bookingId": "b2",
+    "nights": 2,
+    "roomRate": 2500,
+    "roomTotal": 5000,
+    "mealsTotal": 900,
+    "grandTotal": 5900,
+    "items": [
+      {
+        "name": "Veg Thali",
+        "qty": 5,
+        "price": 180,
+        "line": 900
+      }
+    ]
+  },
+  {
+    "id": "dju42azfcjlm",
+    "createdAt": "2025-08-31T08:24:18.490Z",
+    "bookingId": "bcejqxzfby8x",
+    "nights": 1,
+    "roomRate": 1200,
+    "roomTotal": 1200,
+    "mealsTotal": 0,
+    "grandTotal": 1200,
+    "items": []
+  },
+  {
+    "id": "522ms8zuj4eh",
+    "createdAt": "2025-08-31T15:29:19.625Z",
+    "bookingId": "ghe213zfdneg",
+    "nights": 1,
+    "roomRate": 1800,
+    "roomTotal": 1800,
+    "mealsTotal": 0,
+    "grandTotal": 1800,
+    "items": []
+  },
+  {
+    "id": "457h030kjy5h",
+    "createdAt": "2025-09-01T03:37:48.197Z",
+    "bookingId": "ksnyx60kikt6",
+    "nights": 1,
+    "roomRate": 1200,
+    "roomTotal": 1200,
+    "mealsTotal": 800,
+    "grandTotal": 2000,
+    "items": [
+      {
+        "name": "Poha",
+        "qty": 1,
+        "price": 80,
+        "line": 80
+      },
+      {
+        "name": "Masala Dosa",
+        "qty": 6,
+        "price": 120,
+        "line": 720
+      }
+    ]
+  },
+  {
+    "id": "ex8dhkajouqp",
+    "createdAt": "2025-09-08T03:11:19.201Z",
+    "bookingId": "s1uqa4ah9dlq",
+    "nights": 1,
+    "roomRate": 1800,
+    "roomTotal": 1800,
+    "mealsTotal": 2400,
+    "grandTotal": 4200,
+    "items": [
+      {
+        "name": "Masala Dosa",
+        "qty": 20,
+        "price": 120,
+        "line": 2400
+      }
+    ]
+  }
+]

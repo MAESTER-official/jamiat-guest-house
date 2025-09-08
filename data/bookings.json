@@ -1,0 +1,129 @@
+[
+  {
+    "id": "b1",
+    "guestId": "g1abc",
+    "roomId": "r101",
+    "checkIn": "2025-08-22",
+    "checkOut": "2025-08-24",
+    "checkInTime": "12:30",
+    "checkOutTime": "09:13",
+    "status": "checked_out",
+    "occupants": [
+      {
+        "guestId": "g1abc",
+        "age": 34
+      },
+      {
+        "guestId": "g3uvw",
+        "age": 30
+      }
+    ],
+    "createdAt": "2025-08-22T05:00:00.000Z",
+    "mealsOptIn": true
+  },
+  {
+    "id": "b2",
+    "guestId": "g2xyz",
+    "roomId": "r201",
+    "checkIn": "2025-08-25",
+    "checkOut": "2025-08-27",
+    "checkInTime": null,
+    "checkOutTime": "13:20",
+    "status": "checked_out",
+    "occupants": [
+      {
+        "guestId": "g2xyz",
+        "age": 28
+      }
+    ],
+    "createdAt": "2025-08-20T05:00:00.000Z",
+    "mealsOptIn": true
+  },
+  {
+    "id": "bcejqxzfby8x",
+    "guestId": "g2xyz",
+    "roomId": "r101",
+    "checkIn": "2025-08-31",
+    "checkOut": "2025-09-01",
+    "checkInTime": "13:53",
+    "checkOutTime": "13:56",
+    "status": "checked_out",
+    "occupants": [
+      {
+        "guestId": "g1abc",
+        "age": 35
+      },
+      {
+        "guestId": "g2xyz",
+        "age": 50
+      }
+    ],
+    "createdAt": "2025-08-31T08:23:50.817Z"
+  },
+  {
+    "id": "ghe213zfdneg",
+    "guestId": "g3uvw",
+    "roomId": "r102",
+    "checkIn": "2025-08-31",
+    "checkOut": "2025-09-01",
+    "checkInTime": null,
+    "checkOutTime": "20:59",
+    "status": "checked_out",
+    "occupants": [
+      {
+        "guestId": "g2xyz",
+        "age": 35
+      },
+      {
+        "guestId": "g1abc",
+        "age": 45
+      },
+      {
+        "guestId": "g3uvw",
+        "age": 0
+      }
+    ],
+    "createdAt": "2025-08-31T08:25:10.072Z",
+    "mealsOptIn": false
+  },
+  {
+    "id": "ksnyx60kikt6",
+    "guestId": "g1abc",
+    "roomId": "r101",
+    "checkIn": "2025-09-01",
+    "checkOut": "2025-09-02",
+    "checkInTime": "09:06",
+    "checkOutTime": "09:07",
+    "status": "checked_out",
+    "occupants": [
+      {
+        "guestId": "g1abc",
+        "age": 25
+      }
+    ],
+    "mealsOptIn": true,
+    "createdAt": "2025-09-01T03:36:44.250Z"
+  },
+  {
+    "id": "s1uqa4ah9dlq",
+    "guestId": "g2xyz",
+    "roomId": "r102",
+    "checkIn": "2025-09-08",
+    "checkOut": "2025-09-09",
+    "checkInTime": "07:32",
+    "checkOutTime": "07:32",
+    "status": "checked_out",
+    "occupants": [
+      {
+        "guestId": "g2xyz",
+        "age": 35
+      },
+      {
+        "guestId": "g3uvw",
+        "age": 45
+      }
+    ],
+    "mealsOptIn": true,
+    "createdAt": "2025-09-08T02:03:17.918Z"
+  }
+]

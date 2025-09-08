@@ -1,0 +1,76 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meals Management — Jamiat Guest House</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<% const active = 'meals'; %><%- include('partials/header', { active }) %>
+
+<div class="container">
+  <div class="grid">
+
+    <!-- Left column: Meal Form -->
+    <div class="col-4">
+      <div class="card">
+        <h3 style="margin-top:0;">Create / Edit Meal</h3>
+        <form id="meal-form" onsubmit="addMeal(event)">
+          <label class="label">Name</label>
+          <input type="text" name="name" class="input" required />
+
+          <label class="label">Category</label>
+          <select name="category" class="input">
+            <option>Breakfast</option>
+            <option>Lunch</option>
+            <option>Snacks</option>
+            <option>Dinner</option>
+            <option>Beverages</option>
+          </select>
+
+          <label class="label">Price</label>
+          <input type="number" name="price" class="input" min="0" required />
+
+          <!-- ✅ New Stock field -->
+          <label class="label">Stock</label>
+          <input type="number" name="stock" class="input" min="0" required />
+
+          <label class="note">
+            <input type="checkbox" name="available" /> Available
+          </label>
+
+          <div style="margin-top:12px;">
+            <button class="btn" type="submit">Save Meal</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Right column: Meals Table -->
+    <div class="col-8">
+      <div class="card">
+        <h3 style="margin-top:0;">Meals List</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Price</th>
+              <!-- ✅ New Stock column -->
+              <th>Stock</th>
+              <th>Available</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="meals-tbody"><tr><td colspan="6">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<%- include('partials/footer') %>
+</body>
+</html>

@@ -1,0 +1,52 @@
+
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice — Jamiat Guest House</title><link rel="stylesheet" href="/css/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head><body>
+<% const active = ''; %><%- include('partials/header', { active }) %>
+<div class="container"><div id="invoice" class="card">
+  <h2 style="margin-top:0;">Invoice <%= final ? '' : '(Preview)' %></h2>
+  <div class="note">ID: <%= inv.id %> • Date: <%= new Date(inv.createdAt).toLocaleString() %></div>
+  <div class="hr"></div>
+  <p><strong>Guest:</strong> <%= g.name %> (<%= g.phone %>)</p>
+  <p><strong>Room:</strong> #<%= r.number %> — <%= r.type %></p>
+  <p><strong>Stay:</strong> <%= b.checkIn %> <%= b.checkInTime || '' %> → <%= b.checkOut %> <%= b.checkOutTime || '' %> (<%= inv.nights %> night(s))</p>
+  <div class="hr"></div>
+  <h3>Charges</h3>
+  <table>
+    <thead><tr><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
+    <tbody>
+      <tr><td>Room #<%= r.number %> — <%= r.type %></td><td><%= inv.nights %></td><td>₹ <%= inv.roomRate.toFixed(2) %></td><td>₹ <%= inv.roomTotal.toFixed(2) %></td></tr>
+      <% if (inv.items.length === 0) { %><tr><td colspan="4" class="note">No delivered meals.</td></tr><% } else { %>
+        <% inv.items.forEach(i => { %>
+          <tr><td>Meal — <%= i.name %></td><td><%= i.qty %></td><td>₹ <%= i.price.toFixed(2) %></td><td>₹ <%= i.line.toFixed(2) %></td></tr>
+        <% }) %>
+      <% } %>
+    </tbody>
+    <tfoot>
+      <tr><th colspan="3" style="text-align:right;">Meals Total</th><th>₹ <%= inv.mealsTotal.toFixed(2) %></th></tr>
+      <tr><th colspan="3" style="text-align:right;">Grand Total</th><th>₹ <%= inv.grandTotal.toFixed(2) %></th></tr>
+    </tfoot>
+  </table>
+  <div style="margin-top:12px;"><button class="btn" type="button" onclick="downloadPDF()">Download PDF</button></div>
+</div></div>
+<script>
+async function downloadPDF(){
+  const { jsPDF } = window.jspdf;
+  const node=document.getElementById('invoice');
+  const c = await html2canvas(node, { scale: 2 });
+  const img = c.toDataURL('image/png');
+  const pdf = new jsPDF('p','mm','a4');
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  const pageHeight = pdf.internal.pageSize.getHeight();
+  const imgW = pageWidth-20;
+  const imgH = (c.height/c.width)*imgW;
+  let y = 10;
+  let w = imgW, h = imgH;
+  if (h > pageHeight-20) { const scale=(pageHeight-20)/h; w=w*scale; h=h*scale; }
+  pdf.addImage(img, 'PNG', (pageWidth-w)/2, y, w, h);
+  pdf.save('invoice.pdf');
+}
+</script>
+<%- include('partials/footer') %></body></html>

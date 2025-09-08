@@ -1,0 +1,78 @@
+
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room Booking — Jamiat Guest House</title><link rel="stylesheet" href="/css/style.css"></head><body>
+<% const active = 'booking'; %><%- include('partials/header', { active }) %>
+<div class="container"><div class="grid">
+  <div class="col-5"><div class="card"><h3 style="margin-top:0;">Create / Edit Booking</h3>
+    <form id="booking-form" onsubmit="addBooking(event)">
+      <div class="row"><div><label class="label">Guest (primary)</label><select class="input" id="booking-guest" name="guestId" required></select></div>
+      <div><label class="label">Room</label><select class="input" id="booking-room" name="roomId" required></select></div></div>
+      <div class="row" style="margin-top:10px;"><div><label class="label">Check-in</label><input class="input" type="date" name="checkIn" required /></div>
+      <div><label class="label">Check-out</label><input class="input" type="date" name="checkOut" required /></div></div>
+      <div class="row" style="margin-top:10px;"><div><label class="label">Check-in Time</label><input class="input" type="time" name="checkInTime" /></div>
+      <div><label class="label">Check-out Time</label><input class="input" type="time" name="checkOutTime" /></div></div>
+      <label class="label" style="margin-top:10px;">Status</label><select class="input" name="status">
+        <option value="booked">booked</option><option value="checked_in">checked_in</option><option value="checked_out">checked_out</option><option value="cancelled">cancelled</option></select>
+      <div style="margin-top:10px;">
+        <label class="note">
+          <input type="checkbox" name="mealsOptIn" id="booking-meals-optin" />
+          Include meals for this booking
+        </label>
+      </div>
+      <div class="hr"></div>
+      <h4 style="margin:0 0 8px 0;">Occupants</h4>
+      <div id="occupants"></div>
+      <div style="margin-top:8px;"><button class="btn secondary" type="button" id="add-occupant">Add occupant</button></div>
+      <div style="margin-top:12px;"><button class="btn" type="submit">Save Booking</button></div>
+    </form></div></div>
+
+  <div class="col-7">
+    <div class="card" style="margin-bottom:16px;">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <div style="font-weight:600;">Filter by Meals:</div>
+        <button data-meals-filter="all" onclick="setMealsFilter('all')" class="active">All</button>
+  <button data-meals-filter="yes" onclick="setMealsFilter('yes')">Meals Yes</button>
+  <button data-meals-filter="no" onclick="setMealsFilter('no')">Meals No</button>
+      </div>
+    </div>
+    <div class="card"><h3 style="margin-top:0;">Booked</h3>
+      <table><thead><tr><th>Guest</th><th>Room</th><th>Meals</th><th>Dates</th><th>Occupants</th><th>Status</th><th></th></tr></thead>
+        <tbody id="bookings-tbody-booked"><tr><td colspan="6">Loading…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="card" style="margin-top:16px;"><h3 style="margin-top:0;">Checked-in</h3>
+      <table><thead><tr><th>Guest</th><th>Room</th><th>Meals</th><th>Dates</th><th>Occupants</th><th>Status</th><th></th></tr></thead>
+        <tbody id="bookings-tbody-in"><tr><td colspan="6">Loading…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="card" style="margin-top:16px;">
+  <h3 class="toggle-header" onclick="toggleSection('checked-out-section', this)">
+    Checked-out ▼
+  </h3>
+  <div id="checked-out-section" class="toggle-content" style="display:none;">
+    <table>
+      <thead>
+        <tr><th>Guest</th><th>Room</th><th>Meals</th><th>Dates</th><th>Occupants</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody id="bookings-tbody-out"><tr><td colspan="6">Loading…</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px;">
+  <h3 class="toggle-header" onclick="toggleSection('cancelled-section', this)">
+    Cancelled ▼
+  </h3>
+  <div id="cancelled-section" class="toggle-content" style="display:none;">
+    <table>
+      <thead>
+        <tr><th>Guest</th><th>Room</th><th>Meals</th><th>Dates</th><th>Occupants</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody id="bookings-tbody-cancel"><tr><td colspan="6">Loading…</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+  </div>
+</div></div><%- include('partials/footer') %></body>
+</html>

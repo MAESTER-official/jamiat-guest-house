@@ -1,0 +1,34 @@
+
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard — Jamiat Guest House</title><link rel="stylesheet" href="/css/style.css"></head><body>
+<% const active = 'dashboard'; %><%- include('partials/header', { active }) %>
+<div class="container"><div class="grid">
+  <div class="col-4"><div class="card stat link" onclick="goto('/room-booking')"><div class="num"><%= stats.presentGuests %></div><div class="lbl">Present guests</div></div></div>
+  <div class="col-4"><div class="card stat link" onclick="goto('/room-management')"><div class="num"><%= stats.roomsOccupied %></div><div class="lbl">Rooms occupied</div></div></div>
+  <div class="col-4"><div class="card stat link" onclick="goto('/meals-booking')"><div class="num"><%= stats.mealsOrderedToday %></div><div class="lbl">Meals ordered today</div></div></div>
+
+  <div class="col-12"><div class="card">
+    <h3 style="margin:0 0 12px 0;">Active Stays (delivered meals included)</h3>
+    <table>
+      <thead><tr><th>Guest</th><th>Room</th><th>Dates</th><th>Nights so far</th><th>Meals (delivered)</th><th>Meals Amount</th><th>Room so far</th><th>Total so far</th><th>Actions</th></tr></thead>
+      <tbody>
+        <% if (rows.length === 0) { %><tr><td colspan="9">No active bookings.</td></tr><% } %>
+        <% rows.forEach(r => { %>
+          <tr>
+            <td class="link" onclick="goto('/room-booking')"><%= r.guest.name %> (<%= r.guest.phone %>)</td>
+            <td>#<%= r.room.number %> — <%= r.room.type %></td>
+            <td><%= r.b.checkIn %> <%= r.b.checkInTime || '' %> → <%= r.b.checkOut %> <%= r.b.checkOutTime || '' %></td>
+            <td><%= r.nights_sf %></td>
+            <td class="link" onclick="goto('/meals-booking')"><%= r.mealsCount %></td>
+            <td>₹ <%= r.mealsAmount.toFixed(2) %></td>
+            <td>₹ <%= r.roomTotalSoFar.toFixed(2) %></td>
+            <td class="link" onclick="openPreview('<%= r.b.id %>')">₹ <%= r.grandSoFar.toFixed(2) %></td>
+            <td><button class="btn secondary" onclick="openPreview('<%= r.b.id %>')">Invoice</button>
+                <button class="btn warn" onclick="doCheckout('<%= r.b.id %>')">Checkout</button></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div></div>
+</div></div>
+<%- include('partials/footer') %></body></html>
